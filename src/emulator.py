@@ -178,7 +178,7 @@ class ShellEmulator:
 
 
 def main():
-    """Точка входа: разбирает параметры и запускает эмулятор."""
+    """Запускает эмулятор. Настройки TOML приоритетнее аргументов."""
     args = parse_args()
     print("=== Параметры запуска ===")
     print(f"  --vfs    = {args.vfs}")
@@ -188,7 +188,6 @@ def main():
     print("==========================")
 
     cfg = load_toml(args.config)
-    # файл приоритетнее CLI
     vfs_path = cfg.get("vfs_path") or args.vfs
     prompt = cfg.get("prompt") or args.prompt or "$ "
     script = cfg.get("start_script") or args.script
