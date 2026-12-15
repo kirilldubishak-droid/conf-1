@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
@@ -44,3 +44,17 @@ class StartupScriptTests(unittest.TestCase):
         self.app.run_script(PROJECT / "scripts/test_stage5.sh")
         self.app.root.destroy.assert_not_called()
         self.app.write.assert_called_with("=== Конец скрипта ===\n\n")
+
+    def test_mac_window_moves_forward_and_releases_topmost(self):
+        """Окно получает фокус и возвращается к обычному слою."""
+        self.app.entry = Mock()
+        with patch("emulator.sys.platform", "darwin"):
+            self.app._show_window()
+        self.app.root.deiconify.assert_called_once_with()
+        self.app.root.lift.assert_called_once_with()
+        self.app.entry.focus_force.assert_called_once_with()
+        self.app.root.attributes.assert_called_once_with("-topmost", True)
+        delay, callback, flag, value = self.app.root.after.call_args.args
+        self.assertGreater(delay, 0)
+        callback(flag, value)
+        self.app.root.attributes.assert_called_with("-topmost", False)

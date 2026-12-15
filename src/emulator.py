@@ -136,7 +136,16 @@ class ShellEmulator:
             side=tk.LEFT, fill=tk.X, expand=True
         )
         self.entry.bind("<Return>", self.on_enter)
-        self.entry.focus()
+        self.root.after_idle(self._show_window)
+
+    def _show_window(self):
+        """Поднимает окно приложения и фокусирует поле команд."""
+        self.root.deiconify()
+        if sys.platform == "darwin":
+            self.root.attributes("-topmost", True)
+            self.root.after(350, self.root.attributes, "-topmost", False)
+        self.root.lift()
+        self.entry.focus_force()
 
     def write(self, text):
         """Вывод в окно."""
