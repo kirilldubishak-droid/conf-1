@@ -8,10 +8,16 @@
 
 ## Запуск
 
+```sh
+python3 src/emulator.py --config configs/config.toml
 ```
-python src\emulator.py --config configs\config.toml
-python src\emulator.py --vfs vfs_data\medium.csv --script scripts\test_stage5.sh
-python tests\test_vfs.py
+
+Эмулятор выполнит демонстрационный скрипт и оставит окно открытым.
+Введите `exit` в окне эмулятора, чтобы завершить работу.
+
+```sh
+python3 tests/test_vfs.py
+python3 -m unittest discover -s tests -p test_startup.py
 ```
 
 ## Команды

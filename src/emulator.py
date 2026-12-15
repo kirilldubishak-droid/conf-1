@@ -272,7 +272,7 @@ class ShellEmulator:
             self.write(f"rm: {e}\n")
 
     def run_script(self, path):
-        """Стартовый скрипт с комментариями #."""
+        """Выполняет стартовый скрипт до команды exit или конца файла."""
         if not os.path.exists(path):
             self.write(
                 f"[ERROR] Скрипт не найден: {path}\n"
@@ -292,6 +292,8 @@ class ShellEmulator:
                         cmd, args = parse_line(line)
                         if cmd:
                             self.run_cmd(cmd, args)
+                        if cmd == "exit":
+                            return
                     except Exception as e:
                         self.write(
                             f"[скрипт:{num}] {e}\n"

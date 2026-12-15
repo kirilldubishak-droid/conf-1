@@ -35,5 +35,3 @@ ls /home
 wc /home/user/hello.txt
 find / -name hello.txt
 foobar
-
-exit
