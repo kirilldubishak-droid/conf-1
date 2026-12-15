@@ -77,6 +77,8 @@ def parse_args():
     p.add_argument("--prompt", "-p", help="Приглашение REPL")
     p.add_argument("--script", "-s", help="Стартовый скрипт")
     p.add_argument("--config", "-c", help="Путь к TOML")
+    p.add_argument("--terminal", action="store_true",
+                   help="ввод и вывод в терминале")
     return p.parse_args()
 
 
@@ -170,7 +172,7 @@ class ShellEmulator:
         """Выполнение одной команды."""
         try:
             if cmd == "exit":
-                self.root.destroy()
+                self.close()
             elif cmd == "ls":
                 self.cmd_ls(args)
             elif cmd == "cd":
@@ -311,9 +313,41 @@ class ShellEmulator:
             self.write(f"[ERROR] Скрипт: {e}\n")
         self.write("=== Конец скрипта ===\n\n")
 
+    def close(self):
+        """Закрывает окно эмулятора."""
+        self.root.destroy()
+
     def run(self):
         """Главный цикл GUI."""
         self.root.mainloop()
+
+
+class TerminalEmulator(ShellEmulator):
+    """Тот же эмулятор с вводом и выводом в терминале."""
+
+    def _build_ui(self):
+        """Готовит цикл ввода команд."""
+        self.running = True
+
+    def write(self, text):
+        """Выводит текст в терминал."""
+        print(text, end="", flush=True)
+
+    def close(self):
+        """Завершает цикл команд."""
+        self.running = False
+
+    def run(self):
+        """Читает команды из терминала до exit или конца ввода."""
+        while self.running:
+            try:
+                line = input(self.prompt)
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return
+            cmd, args = parse_line(line)
+            if cmd:
+                self.run_cmd(cmd, args)
 
 
 def main():
@@ -337,7 +371,8 @@ def main():
     print(f"[DEBUG] Итого: prompt={prompt!r}")
     print(f"[DEBUG] Итого: script={script}")
 
-    app = ShellEmulator(
+    emulator_class = TerminalEmulator if args.terminal else ShellEmulator
+    app = emulator_class(
         vfs_path=vfs_path,
         prompt=prompt,
         start_script=script,
