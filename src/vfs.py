@@ -219,7 +219,7 @@ class VFS:
         )
 
     def remove(self, path):
-        """Удалить файл или пустую директорию."""
+        """Удалить узел, переходя из удалённой папки в родительскую."""
         abs_path = self.resolve_path(path)
         if abs_path == "/":
             raise PermissionError("нельзя удалить /")
@@ -232,7 +232,6 @@ class VFS:
         parent_node = self.get_node(parent)
         name = abs_path.rstrip("/").split("/")[-1]
         del parent_node.children[name]
-        # если удалили текущую — уйти в parent
         cur = self.current_path
         if cur == abs_path or cur.startswith(
             abs_path.rstrip("/") + "/"
